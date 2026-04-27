@@ -1,0 +1,86 @@
+---
+title: Wallet flows (proforma and confirm)
+description: Buy, sell, swap, fiat withdraw, and on-chain send using createTransaction and performTransaction.
+---
+
+Bit2Me models many wallet movements as a **two-step** process:
+
+1. **Create proforma** — `POST /v1/wallet/transaction/proforma` (operation `createTransaction` in the OpenAPI) returns an **`id`** and pricing/fees for review.
+2. **Execute** — `POST /v1/wallet/transaction/{id}/perform` (`performTransaction`) commits the operation, often requiring **TOTP** headers.
+
+Always read field-level validation in the **API reference — Gateway → Wallet** section — the snippets below are illustrative.
+
+## Buy crypto with EUR
+
+```json
+{
+  "operation": "buy",
+  "pair": "BTC/EUR",
+  "amount": "100",
+  "currency": "EUR"
+}
+```
+
+1. Create the proforma with the JSON body.
+2. Confirm with `performTransaction` using the returned `id` and valid `x-totp` headers when prompted.
+
+## Sell crypto for EUR
+
+```json
+{
+  "operation": "sell",
+  "pair": "BTC/EUR",
+  "amount": "0.001",
+  "currency": "BTC"
+}
+```
+
+## Swap between crypto pockets
+
+Swaps specify pockets, `type`, and destination pocket UUIDs. Example shape from the official docs:
+
+```json
+{
+  "pocket": "<UUID of a user crypto pocket>",
+  "amount": "0.001",
+  "currency": "BTC",
+  "destination": {
+    "pocket": "<UUID of a user crypto pocket>"
+  },
+  "type": "SEA",
+  "userCurrency": "EUR"
+}
+```
+
+## On-chain withdraw (crypto)
+
+Provide destination **address** and **network** (and memo/tag query params when required by the asset).
+
+```json
+{
+  "pocket": "<UUID of a user subaccount crypto pocket>",
+  "currency": "ETH",
+  "amount": "0.005",
+  "type": "SEA",
+  "destination": {
+    "address": "<Network address>",
+    "network": "<Network name>"
+  },
+  "userCurrency": "EUR"
+}
+```
+
+## Fiat withdraw (EUR SEPA-style)
+
+Include structured `destination.bankAccount` data (IBAN, country, receiver name). After the proforma is accepted, **perform** still requires TOTP when configured.
+
+## Fiat withdraw (Brazil / Pix)
+
+Brazilian Pix withdrawals extend the bank account object with branch, bank code, tax document, etc. Follow the **Wallet** operation examples in the OpenAPI `x-codeSamples` and description tables.
+
+## Deposits and notifications
+
+- **Crypto deposit** — create pocket, generate address, listen for `wallet.trx.confirmed` on the Gateway WebSocket.
+- **Fiat deposit** — follow teller / pocket reference endpoints; multiple websocket event types may surface (`wallet-transaction-v1`, `teller-order-v1`, teller deposit success/error).
+
+See [Funding and Teller](/guides/funding-and-teller) and [WebSocket gateway](/guides/websocket-gateway).

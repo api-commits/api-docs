@@ -1,0 +1,46 @@
+---
+title: KYC and subaccounts
+description: Profile data, addresses, identity verification, retries, and 2FA enablement.
+---
+
+This guide condenses the **“Use cases”** and **logical steps** sections from the Gateway OpenAPI. Use the **API reference — Gateway** group for exact request and response schemas.
+
+## Create and prepare a subaccount
+
+1. **Create subaccount** — `POST /v1/account/subaccount` (see Gateway reference, **Account** tag).
+2. **Update account profile** — `POST /v1/account/update` with person and profile blocks (name, surname, birth date, nationality, language, display currency, timezone).
+3. **Add residential address** — `POST /v1/account/address` with the correct flags for residence vs correspondence.
+
+## Identity verification
+
+1. **Init verification** — `POST /v1/account/verify/identity` (modern flow is `initKycVerificationTransactionV3` in the spec; follow the exact operation id in the reference).
+2. **Retries** — verification has a finite retry budget. Use the **retry status** endpoints (for example `canRetryIdentityVerification`) before prompting the user again.
+3. **Document upload** — mobile-friendly flows may use verifier file endpoints where applicable (`/v1/verifier/subaccount/file`).
+
+## Webhook and socket signals
+
+Identity state changes may arrive through **Gateway WebSockets** (for example `identity.validated`, `identity.rejected`, `identity.pending`). Pair REST polling with push notifications for better UX.
+
+## Google Authenticator on the parent account
+
+1. Fetch allowed second-factor types and start the process (**Access**/**Account** endpoints such as `getSfaTypeAndInitProcess`).
+2. **Start enablement** — `settingsEnable2faStart` with `x-totp` and `x-totp-type` headers as returned by the previous step.
+3. **Finish enablement** — `settingsEnable2faEnd` after storing the TOTP secret in the user’s authenticator app.
+
+## Google Authenticator on a subaccount
+
+Use the dedicated **subaccount 2FA** pair:
+
+- `initSubaccount2faProcess`
+- `endSubaccount2faProcess`
+
+Subaccount TOTP type is **`gauth`** when headers are required.
+
+## Regulatory reuse
+
+If you are a regulated entity performing equivalent KYC in-house, Bit2Me sales can explain **reuse** options — this documentation cannot replace contractual agreements.
+
+## Next steps
+
+- [Wallet flows](/guides/wallet-flows) for pockets, deposits, and trades.
+- [Funding and Teller](/guides/funding-and-teller) for EUR/BRL rails.

@@ -1,0 +1,46 @@
+---
+title: Trading Spot overview
+description: REST base URL, signing, market data vs private routes, and links to WebSockets.
+---
+
+Trading Spot pairs **high throughput REST** and **WebSocket** trading on Bit2Me Pro infrastructure.
+
+## Base URL
+
+Private and public REST endpoints documented in **API reference — Trading Spot (REST)** use the same **`https://gateway.bit2me.com`** host prefix as the Wallet API, under paths such as `/v1/trading/...`.
+
+WebSocket trading uses **`wss://ws.bit2me.com/v1/trading`** (see the dedicated WebSocket guide).
+
+## Market data vs account routes
+
+- **Market data** (symbols, candles, order book snapshots) is callable **without** API keys for many endpoints — still subject to IP rate limits.
+- **Trading, balances, deposits, withdrawals** require **API key + signing** identical to the Gateway HMAC model.
+
+Use the shared helpers in [bit2me-devs/trading-spot-samples](https://github.com/bit2me-devs/trading-spot-samples) (`node/auth`) to avoid subtle body canonicalisation bugs.
+
+## REST surface (summary)
+
+The vendored `openapi/trading-spot-rest.json` includes groups such as:
+
+- **MarketData** — configuration, trades, candles, order books.
+- **Trading** — create/cancel/list orders.
+- **Funding** — move value between Wallet and Pro trading balances.
+- **WsAuth** — short-lived tokens for the trading websocket.
+
+Refer to the sidebar **API reference — Trading Spot (REST)** for exhaustive paths.
+
+## WebSockets
+
+Command-style API (`add-order`, `subscribe`, `authenticate`, batch cancel, kill-switch, …) with per-command **message-per-second** budgets. Read [Trading Spot WebSockets](/guides/trading-spot-websockets).
+
+## Error model
+
+Trading Spot documents rich `code` strings (`NOT_ENOUGH_BALANCE`, `PRICE_PRECISION_EXCEEDED`, …). Map them to user-visible copy and internal retries carefully — **do not** blindly retry POSTs without idempotency keys unless the operation is explicitly safe.
+
+## Order types (reminder)
+
+- **market** — immediate execution, final price not guaranteed.
+- **limit** — rests in the book until filled or cancelled.
+- **stop-limit** — arms a limit order once stop price trades.
+
+Market maker orders and housekeeping rules (auto-cancel after 30 days, retention windows) are spelled out in the OpenAPI narrative — sync files regularly via [OpenAPI sync](/guides/openapi-sync).

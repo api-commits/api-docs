@@ -1,0 +1,53 @@
+---
+title: Syncing OpenAPI files
+description: Refresh vendored specs from api.bit2me.com and validate locally.
+---
+
+OpenAPI JSON files under `openapi/` are **vendored** so CI and Mintlify previews do not depend on runtime availability of Bit2Me infrastructure.
+
+## Default upstream
+
+Scripts use:
+
+```
+https://api.bit2me.com/openapi.json
+https://api.bit2me.com/openapi/trading-spot-rest.json
+https://api.bit2me.com/openapi/trading-spot-websockets.json
+https://api.bit2me.com/openapi/embed.json
+https://api.bit2me.com/openapi/money-flow.json
+```
+
+`openapi/gateway.json` is normally copied from your **internal release artifact** (for example the `api-1 (3).json` bundle) so documentation tracks **your** approved gateway revision — the public `openapi.json` is often identical but not guaranteed.
+
+## npm script
+
+From the `api-docs` directory:
+
+```bash
+npm install
+npm run sync:openapi
+```
+
+Override the base URL if Bit2Me provides a staging host:
+
+```bash
+BIT2ME_OPENAPI_BASE=https://api.bit2me.com npm run sync:openapi
+```
+
+## Gateway file from a local export
+
+```bash
+cp "/path/to/api-1.json" "./openapi/gateway.json"
+```
+
+## Validate
+
+```bash
+npx mintlify validate .
+```
+
+Older CLIs may still ship `openapi-check`; prefer `validate` when available.
+
+## Note on `crypto.json`
+
+The public site also publishes `openapi/crypto.json`, which historically mirrors the **Gateway** bundle. This repository **does not** duplicate it in navigation to avoid showing the same REST surface twice. If you need a third-party diff, download the file manually and compare hashes.

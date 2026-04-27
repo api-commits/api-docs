@@ -1,0 +1,51 @@
+---
+title: Market data — market configuration sample
+description: Node example aligned with bit2me-devs/trading-spot-samples get-markets.
+---
+
+The official sample labelled **Get markets** demonstrates how to retrieve **market configuration** (tick sizes, min/max order sizes, status flags) for Trading Spot.
+
+Repository path: [node/rest/market-data/get-markets](https://github.com/bit2me-devs/trading-spot-samples/tree/main/node/rest/market-data/get-markets).
+
+## HTTP request
+
+The sample issues a **GET** against:
+
+```
+/v1/trading/market-config?symbol=BTC/EUR
+```
+
+- Omit `symbol` to retrieve **all** markets (heavy response — paginate client-side if needed).
+- `symbol` uses the **`BASE/QUOTE`** format with a slash, for example `B2M/EUR`.
+
+Full URL example:
+
+```
+https://gateway.bit2me.com/v1/trading/market-config?symbol=BTC/EUR
+```
+
+## Node snippet (based on upstream sample)
+
+```javascript
+const PATH = '/v1/trading/market-config';
+const SERVER = process.env.BIT2ME_SERVER ?? 'https://gateway.bit2me.com';
+const symbol = encodeURIComponent('BTC/EUR');
+
+const url = `${SERVER}${PATH}?symbol=${symbol}`;
+const response = await fetch(url, {
+  headers: { Accept: 'application/json' },
+});
+const marketData = await response.json();
+console.info(marketData);
+```
+
+Private endpoints in the same folder tree reuse **`../headers`**, which attaches `X-API-KEY`, `x-nonce`, and `api-signature`. Copy that module pattern for authenticated REST calls.
+
+## Why this matters
+
+Downstream order placement must respect **price precision**, **amount precision**, **min notionals**, and **market status** returned here — the Trading REST `POST /v1/trading/order` will reject badly quantised fields with typed error codes.
+
+## See also
+
+- [Trading Spot overview](/guides/trading-spot-overview)
+- **API reference — Trading Spot (REST)** → **MarketData** tag

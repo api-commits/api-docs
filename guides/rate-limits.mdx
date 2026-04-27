@@ -1,0 +1,49 @@
+---
+title: Rate limits
+description: Gateway tiers, HTTP 429/418, Trading Spot per-endpoint limits, and WebSocket quotas.
+---
+
+## Gateway (REST)
+
+The Gateway applies per-key tiers measured in **requests per minute (RPM)**. Example tier table from the official specification:
+
+| Tier | Max RPM |
+|------|---------|
+| Starter | 600 |
+| Medium | 800 |
+| Pro | 1000 |
+
+Exceeding limits may yield:
+
+- **`429 Too Many Requests`** — backoff and reduce concurrency.
+- **`418`** — repeated abuse may result in a temporary ban. Treat as a hard stop and contact support if unexpected.
+
+Contact Bit2Me support to discuss tier upgrades.
+
+## Trading Spot (REST)
+
+Trading Spot adds **per-endpoint** limits (some per IP, some per account). Examples called out in the OpenAPI narrative include:
+
+- Create/cancel single order — higher per-second ceiling.
+- Mass cancel or certain balance reads — lower ceilings.
+- OHLCV candle endpoint — IP-based limit.
+
+Always read the **Trading Spot REST** OpenAPI `info.description` tables in this repository after syncing — they are the authoritative list.
+
+## WebSockets
+
+### Gateway notifications socket
+
+- Concurrent connections per IP are capped (order of tens).
+- Messages per second per connection are capped.
+- Recommended client behaviour: **reconnect with backoff** on disconnect.
+
+### Trading Spot socket (`wss://ws.bit2me.com/v1/trading`)
+
+Per-command message limits apply (authenticate, subscribe, add order, batch operations, kill-switch, etc.). Breaching limits **aborts** the connection; design your loop accordingly.
+
+## Implementation tips
+
+1. Centralise HTTP calls through a client that **respects `Retry-After`** when present.
+2. Use **token buckets** or leaky buckets per API key in multi-threaded services.
+3. Log `429`/`418` with route and key id (never log the secret).

@@ -1,0 +1,13 @@
+{
+  "name": "bit2me-api-docs",
+  "private": true,
+  "scripts": {
+    "sync:openapi": "node scripts/sync-openapi.mjs",
+    "docs:dev": "mintlify dev",
+    "docs:validate": "mintlify validate --disable-openapi",
+    "docs:validate:strict": "mintlify validate"
+  },
+  "devDependencies": {
+    "mintlify": "^4.2.123"
+  }
+}

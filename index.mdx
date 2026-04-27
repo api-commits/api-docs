@@ -1,0 +1,33 @@
+---
+title: Introduction
+description: Developer documentation for Bit2Me Gateway, custody, embed flows, and Trading Spot.
+---
+
+Welcome to the Bit2Me API documentation. This site is generated with [Mintlify](https://www.mintlify.com/docs) and driven by the same OpenAPI sources used on the public docs, vendored under `openapi/` for reproducible builds.
+
+## What you can build
+
+- **Gateway REST** (`https://gateway.bit2me.com`): accounts, KYC, wallets, pockets, fiat and crypto movements, Earn, loans, market data helpers, and more.
+- **Embed**: hosted flows for cards, KYC, and related experiences.
+- **Trading Spot (REST)**: market configuration, candles, orders, balances, and wallet bridges between Wallet and Pro.
+
+## Account model (short)
+
+1. **Parent account** — issued by Bit2Me with API keys; KYB required.
+2. **Subaccount** — one per end user, operated with `X-SUBACCOUNT-ID` where applicable; KYC required before trading.
+3. **Pockets** — currency-specific balances (EUR pocket, BTC pocket, …).
+
+See [Data hierarchy](/concepts/data-hierarchy) for the full picture.
+
+## Official code samples
+
+- [bit2me-devs/trading-spot-samples](https://github.com/bit2me-devs/trading-spot-samples) — REST and WebSocket examples for Trading Spot (including signed requests).
+- The legacy [ivanmanyus-b2m/bit2me-api-node-tool](https://github.com/ivanmanyus-b2m/bit2me-api-node-tool) repository is **archived**; prefer the samples above and this reference.
+
+## OpenAPI as source of truth
+
+Endpoint paths, parameters, bodies, and response schemas are defined in the OpenAPI files in this repository. Refresh them with the script described in [Syncing OpenAPI files](/guides/openapi-sync).
+
+## AI assistants and MCP
+
+Your OpenAPI bundle is suitable for tools and agents. Bit2Me also publishes an MCP integration; see [https://mcp.bit2me.com](https://mcp.bit2me.com) for connecting assistants.

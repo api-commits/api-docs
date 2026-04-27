@@ -1,0 +1,25 @@
+---
+title: Money flow diagrams
+description: Narrative and figures from the Bit2Me Money Flow OpenAPI document.
+---
+
+The upstream `openapi/money-flow.json` file carries **diagram-first** documentation (no REST paths). It explains how funds move across:
+
+- **Trading** flows — exchange between fiat and crypto on Pro.
+- **Earn** flows — end-user journeys for yield products.
+
+## Figures
+
+The canonical SVG assets are referenced relative to the original docs host (`images/trading-money-flows.svg`, `images/earn-money-flows-a-end-users.svg`). When viewing this page inside Bit2Me’s deployed docs, those illustrations render inline.
+
+For this repository, consult the synced OpenAPI file’s `info.description` markdown for the exact `<figure>` blocks, or open the HTML documentation on Bit2Me’s portal where the images are hosted.
+
+## Why keep this document?
+
+Product and compliance teams use the diagrams during onboarding. Engineers should still treat **wallet and trading endpoints** as authoritative for implementation — this section is explanatory, not executable.
+
+## Related guides
+
+- [Wallet flows](/guides/wallet-flows)
+- [Trading Spot overview](/guides/trading-spot-overview)
+- [Funding and Teller](/guides/funding-and-teller)

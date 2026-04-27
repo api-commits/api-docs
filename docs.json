@@ -1,0 +1,83 @@
+{
+  "theme": "mint",
+  "name": "Bit2Me API",
+  "description": "Bit2Me Gateway, Embed, and Trading Spot APIs — reference and guides.",
+  "colors": {
+    "primary": "#0066CC",
+    "light": "#3B82F6",
+    "dark": "#0F172A"
+  },
+  "favicon": "/favicon.svg",
+  "api": {
+    "openapi": [
+      "openapi/gateway.json",
+      "openapi/embed.json",
+      "openapi/trading-spot-rest.json"
+    ],
+    "playground": {
+      "display": "interactive"
+    },
+    "params": {
+      "expanded": "closed"
+    },
+    "examples": {
+      "languages": ["javascript", "curl", "python"],
+      "defaults": "required",
+      "autogenerate": true
+    }
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Status",
+        "href": "https://status.bit2me.com/"
+      },
+      {
+        "label": "Trading samples (GitHub)",
+        "href": "https://github.com/bit2me-devs/trading-spot-samples"
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "website": "https://bit2me.com"
+    }
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get started",
+        "pages": ["index", "quickstart", "concepts/data-hierarchy"]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "guides/authentication",
+          "guides/rate-limits",
+          "guides/kyc-and-subaccounts",
+          "guides/wallet-flows",
+          "guides/funding-and-teller",
+          "guides/earn-transfers-loan",
+          "guides/websocket-gateway",
+          "guides/trading-spot-overview",
+          "guides/market-data-get-markets",
+          "guides/trading-spot-websockets",
+          "guides/money-flow",
+          "guides/openapi-sync"
+        ]
+      },
+      {
+        "group": "API reference — Gateway",
+        "openapi": "openapi/gateway.json"
+      },
+      {
+        "group": "API reference — Embed",
+        "openapi": "openapi/embed.json"
+      },
+      {
+        "group": "API reference — Trading Spot (REST)",
+        "openapi": "openapi/trading-spot-rest.json"
+      }
+    ]
+  }
+}

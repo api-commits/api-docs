@@ -1,0 +1,35 @@
+---
+title: Earn, transfers, and loan signals
+description: Earn movements, wallets, rewards, travel rule, and LTV websocket events.
+---
+
+## Earn
+
+Typical sequence:
+
+1. **List supported assets** — `getEarnAssetsV2`.
+2. **Fetch APYs** — `getApysEffectivesV2`.
+3. **List earn wallets** — `getEarnWallets` (works for subaccounts when headers are set).
+4. **Deposit or withdraw** — `createEarnMovement` with a `pocketId` that matches the movement currency.
+
+Always confirm **minimum amounts**, **cooldowns**, and **protocol availability** in the live response schemas.
+
+## Transfers between users
+
+1. **Create transfer** — `createOrder` under **Transfers**.
+2. **Claim** for the beneficiary — `claimUserPendingOrders`.
+
+Pair with KYC state checks so users cannot claim funds while frozen.
+
+## Travel rule (VASPs)
+
+Blockchain manager endpoints (for example `/v1/blockchain-manager/travel-rule-order/{orderId}`) support compliance flows for eligible assets. Consult legal/compliance before automation.
+
+## Loan notifications (WebSocket)
+
+The Gateway websocket catalog includes:
+
+- `loan-ltv-risk-v1` — LTV risk with `riskType` (`medium` | `high`) and decimal string `percentage`.
+- `loan-liquidated-v1` — liquidation outcome with `ltv` decimal string.
+
+Subscribe to Gateway websocket channels after authenticating; see [WebSocket gateway](/guides/websocket-gateway).

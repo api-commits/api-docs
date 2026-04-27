@@ -1,0 +1,117 @@
+---
+title: Authentication and signing
+description: API keys, nonce, HMAC signatures, TOTP headers, and subaccount impersonation.
+---
+
+## API keys
+
+Private Gateway and Trading endpoints require an **API key** issued by Bit2Me.
+
+Send:
+
+```
+X-API-KEY: <your api key>
+```
+
+Never commit keys to source control. Rotate immediately if a key is exposed.
+
+### Scopes (high level)
+
+Keys can be scoped, for example:
+
+- **Read** — access read endpoints; excludes creating or cancelling orders and transfers.
+- **Trade** — create or cancel orders where applicable.
+- **Withdraw** — withdrawals (may bypass TOTP depending on product rules).
+
+Use the **minimal** scope required and prefer **IP allowlists** for Trade and Withdraw keys.
+
+## Nonce
+
+Send a UTC **Unix timestamp in seconds**:
+
+```
+x-nonce: 1687155308
+```
+
+The value must fall within the **allowed skew window** (documented as a few seconds in the official spec). If requests fail with auth errors, verify NTP on your servers.
+
+## Request signing (HMAC)
+
+When signing is required, add:
+
+```
+api-signature: <signature>
+```
+
+The message to sign is built from the nonce, path, and optional JSON body string (exact bytes as sent on the wire). The Gateway OpenAPI includes a canonical JavaScript example; the same pattern applies to Trading Spot private REST paths under `/v1/trading/...`.
+
+### GET without body
+
+Message format:
+
+```
+${nonce}:${path}
+```
+
+### POST/PUT/PATCH with JSON body
+
+Use the **stringified** body exactly as sent (for example `JSON.stringify(body)` in JavaScript):
+
+```
+${nonce}:${path}:${bodyString}
+```
+
+### Signature algorithm (from official docs)
+
+1. `SHA-256` digest of the message (binary).
+2. `HMAC-SHA512` with your API **secret**, using the SHA-256 digest as input; output **Base64**.
+
+```javascript
+const crypto = require('crypto');
+
+const getMessageSignature = (message, secret) => {
+  const hash = crypto.createHash('sha256');
+  const hmac = crypto.createHmac('sha512', secret);
+  const hashDigest = hash.update(message).digest('binary');
+  return hmac.update(hashDigest, 'binary').digest('base64');
+};
+
+const getClientMessageToSign = (nonce, url, body) => {
+  const hasBody = !!body;
+  return hasBody ? `${nonce}:${url}:${JSON.stringify(body)}` : `${nonce}:${url}`;
+};
+```
+
+Trading Spot samples wrap this in reusable helpers — see the [`auth` module](https://github.com/bit2me-devs/trading-spot-samples/tree/main/node/auth) in **trading-spot-samples**.
+
+## TOTP (two-factor)
+
+Sensitive wallet operations require:
+
+| Header | Value |
+|--------|--------|
+| `x-totp` | Current one-time code |
+| `x-totp-type` | One of `gauth`, `sms`, `email` |
+
+For **subaccount** flows, `x-totp-type` is **`gauth`** when applicable.
+
+Enablement flows are under **Account** and **Access** tags in the Gateway reference (`settingsEnable2faStart`, `settingsEnable2faEnd`, subaccount 2FA helpers, etc.).
+
+## Subaccounts
+
+Combine the API key headers with:
+
+```
+X-SUBACCOUNT-ID: <subaccount id>
+```
+
+The Gateway returns data only for the impersonated user when this header is present.
+
+## WebSockets (Gateway)
+
+After connecting, authenticate by sending a JSON message with either a **JWT** or **API key**, depending on your integration. Close codes `4000` (auth failure) and `4001` (rate limit) are reserved — see [Gateway WebSockets](/guides/websocket-gateway).
+
+## Further reading
+
+- Gateway operation `signInApiKey` — exchange API key for a token where applicable.
+- Trading Spot `WsAuth` tag — short-lived WebSocket token for `wss://ws.bit2me.com/v1/trading`.

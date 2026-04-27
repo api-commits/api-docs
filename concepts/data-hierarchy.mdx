@@ -1,0 +1,40 @@
+---
+title: Data hierarchy
+description: Parent account, subaccounts, pockets, and how they map to API headers.
+---
+
+Bit2Me separates **institution** access from **end-user** wallets. The model below is the same one described in the Gateway OpenAPI introduction.
+
+## Parent account (parent wallet)
+
+- Created and provisioned **by Bit2Me** with your **API keys**.
+- Represents your company’s master account.
+- **KYB** must be completed before production use.
+
+## Subaccount (sub wallet)
+
+- A parent may create **one subaccount per end user**.
+- You may onboard many users; each user operates on **at most one** subaccount.
+- **KYC** must be completed for each subaccount before that user may operate.
+
+### Header
+
+REST calls that act on behalf of a subaccount must send:
+
+```
+X-SUBACCOUNT-ID: <subaccount UUID>
+```
+
+## Pockets
+
+- Each wallet may own **many pockets**.
+- Each pocket holds **one currency** (for example EUR pocket, BTC pocket).
+- Pockets are optional for some flows; you can also operate at wallet level depending on the product.
+
+## How this maps to typical flows
+
+1. Create or fetch subaccounts (`/v1/account/subaccount` and related operations in the **API reference — Gateway** section).
+2. Complete profile and KYC steps (see [KYC and subaccounts](/guides/kyc-and-subaccounts)).
+3. Create pockets and addresses as needed, then fund and trade.
+
+For a linear checklist, see [Quickstart](/quickstart) and the logical-steps narrative preserved in the Gateway OpenAPI `info.description` (also summarized across the guides in this site).

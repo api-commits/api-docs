@@ -1,0 +1,54 @@
+---
+title: Gateway WebSockets
+description: Authentication, rate limits, reconnect guidance, and event catalogue overview.
+---
+
+The Gateway exposes a **WebSocket** interface for real-time notifications tied to wallets, teller, identity, loans, and more.
+
+## Connection and authentication
+
+1. Open a TLS websocket to the hostname provided for your environment.
+2. Immediately authenticate by sending JSON:
+
+```json
+{ "type": "authenticate", "payload": { "token": "<jwt>" } }
+```
+
+or
+
+```json
+{ "type": "authenticate", "payload": { "apikey": "<api key>" } }
+```
+
+Failed authentication closes the socket with code **`4000`**.
+
+## Rate limits
+
+- Too many **concurrent** connections from one IP → HTTP **`429`** during handshake.
+- Too many **messages per second** on a connection → close code **`4001`**.
+
+Design for **reconnect with exponential backoff** and idempotent handlers.
+
+## Event envelope
+
+Messages generally follow:
+
+```json
+{
+  "channel": "string",
+  "id": "string",
+  "time": 1710000000000,
+  "type": "string",
+  "payload": {}
+}
+```
+
+The **`type`** string selects the decoder for **`payload`**. The Gateway OpenAPI enumerates dozens of types (`wallet.trx.confirmed`, `identity.validated`, `teller-order-v1`, deprecated aliases, etc.). Prefer the **non-deprecated** names called out beside each entry.
+
+## Explorer sockets (optional)
+
+Separate websocket URLs may exist for **testnet explorers** (for example `.../v1/explorer/BTCTEST`). Subscribe to rooms such as `inv` for transaction invocations. Wrong explorer paths yield close code **`4002`** in the documented example.
+
+## Trading Spot websockets
+
+Pro trading streams live on **`wss://ws.bit2me.com/v1/trading`** with a different JSON command model (`event` / `subscription`). See [Trading Spot WebSockets](/guides/trading-spot-websockets).

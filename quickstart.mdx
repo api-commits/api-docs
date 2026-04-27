@@ -1,0 +1,56 @@
+---
+title: Quickstart
+description: Obtain credentials, call the gateway once, and open the Trading Spot market list.
+---
+
+## Prerequisites
+
+1. **API keys** for production are issued by Bit2Me after onboarding (contact sales / support as applicable).
+2. **TLS**: validate server certificates in every environment.
+3. **Clock**: signed requests depend on an accurate UTC clock for `x-nonce`.
+
+## 1. Call the Gateway with your API key
+
+Every private Gateway request needs:
+
+| Header | Purpose |
+|--------|---------|
+| `X-API-KEY` | Your API key |
+| `x-nonce` | Unix timestamp in seconds (UTC), valid within a short window |
+| `api-signature` | HMAC when the operation requires signing (see [Authentication](/guides/authentication)) |
+
+Optional for subaccount operations:
+
+| Header | Purpose |
+|--------|---------|
+| `X-SUBACCOUNT-ID` | Target subaccount UUID |
+
+Example (JWT exchange by API key — adjust signing if required for your key):
+
+```bash
+curl -sS -X POST "https://gateway.bit2me.com/v1/signin/apikey" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: $BIT2ME_API_KEY" \
+  -H "x-nonce: $(date +%s)" \
+  -H "api-signature: $BIT2ME_SIGNATURE" \
+  -d '{}'
+```
+
+The interactive **API reference** sidebar includes every operation with a playground where supported.
+
+## 2. List Trading Spot markets (public)
+
+The [get-markets sample](https://github.com/bit2me-devs/trading-spot-samples/tree/main/node/rest/market-data/get-markets) calls **market configuration** on the gateway host:
+
+```bash
+curl -sS "https://gateway.bit2me.com/v1/trading/market-config?symbol=BTC/EUR"
+```
+
+No API key is required for public market-data style endpoints on Trading Spot; private trading and funding endpoints require signing as documented in [Trading Spot overview](/guides/trading-spot-overview).
+
+## 3. Recommended next steps
+
+1. Read [Authentication](/guides/authentication) end-to-end before moving money.
+2. Follow [KYC and subaccounts](/guides/kyc-and-subaccounts) for user onboarding.
+3. Use [Wallet flows](/guides/wallet-flows) for proforma → confirm patterns.
+4. Keep [Rate limits](/guides/rate-limits) in mind for retries and backoff.

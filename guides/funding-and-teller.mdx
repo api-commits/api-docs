@@ -1,0 +1,50 @@
+---
+title: Funding and Teller
+description: EUR bank references, BRL proforma deposits, cards, and fiat deposit notifications.
+---
+
+## EUR (SEPA-style bank transfer)
+
+1. Use **pocket reference** endpoints to discover where to send funds (`GET` family under **Funding → getPocketReference** in the Gateway reference).
+2. Instruct the user to include the correct payment reference on the wire.
+3. Monitor **WebSocket** events for reconciliation (`teller.deposit.transfer.success`, `teller.deposit.transfer.error`, consolidated `wallet-transaction-v1`, etc.).
+
+## BRL deposits
+
+Create a **deposit proforma** via teller with `orderType: "deposit"`, `currency: "BRL"`, `feeType`, and `method` (`hub-latam` in the canonical example). Destination may target a specific BRL pocket UUID.
+
+Example skeleton from the official docs:
+
+```json
+{
+  "amount": "10",
+  "description": "BRL deposit",
+  "currency": "BRL",
+  "feeType": "REA",
+  "orderType": "deposit",
+  "destination": {
+    "type": "pocket",
+    "value": "<UUID of a BRL pocket>"
+  },
+  "method": {
+    "type": "hub-latam"
+  }
+}
+```
+
+## Cards and teller orders
+
+Credit-card flows surface websocket events such as `teller.new.card.success`, `teller.purchase.card.success`, and consolidated `teller-order-v1`. Deprecated event names are called out in the Gateway OpenAPI — implement against the **non-deprecated** types.
+
+## IBAN validation
+
+Use the dedicated **IBAN validate** endpoint before persisting user bank details to reduce teller errors.
+
+## Social pay / P2P
+
+Peer transfers may use **social-pay** endpoints: create an order from the origin user, then **claim** from the destination user. See **Transfers** operations in the Gateway reference.
+
+## Operational notes
+
+- Keep **ledger-grade records** of fiat balances per subaccount; parent funding may be pooled while user balances are logical.
+- Respect **minimum fiat** onboarding requirements communicated during KYB.

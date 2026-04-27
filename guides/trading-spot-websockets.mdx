@@ -1,0 +1,77 @@
+---
+title: Trading Spot WebSockets
+description: URL, authenticate flow, public and private channels, and batch commands.
+---
+
+The Trading Spot WebSocket API is **documented in prose** inside `openapi/trading-spot-websockets.json` (there are **no REST-style `paths`** in that file). This page mirrors the official structure so Mintlify readers can learn the protocol without leaving the docs site.
+
+## Endpoint
+
+```
+wss://ws.bit2me.com/v1/trading
+```
+
+## Authenticate
+
+1. Obtain a **short-lived JWT** via REST — the OpenAPI narrative references `POST /v1/signin/apikey` on the Gateway with signing headers, or the dedicated Trading `WsAuth` flow where applicable.
+2. Send:
+
+```json
+{ "event": "authenticate", "token": "<jwt>" }
+```
+
+3. Successful ack:
+
+```json
+{ "event": "authenticate" }
+```
+
+Errors echo `event` with an `error` string (for example `jwt expired`). Tokens are valid for **one minute** — refresh aggressively before subscribing to private feeds.
+
+## Public channels
+
+### Order book (level 2)
+
+Request:
+
+```json
+{
+  "event": "subscribe",
+  "symbol": "B2M/EUR",
+  "subscription": { "name": "order-book" }
+}
+```
+
+Responses carry `event: "order-book"` with `bids`/`asks` arrays and a `nonce`.
+
+### Last trades
+
+Subscription name **`public-trades`**. Payload includes `side`, `price`, `amount`, and `timestamp`.
+
+Unsubscribe by repeating the same structure with `"event": "unsubscribe"`.
+
+## Private channels (requires auth)
+
+- **`my-trades`** — executions, optional per-`symbol` filter.
+- **`my-orders`** — order lifecycle updates.
+- **`executions`** — merged stream of trades + order updates.
+- **`my-balance`** — balance and blocked balance per currency.
+
+## Private commands
+
+Includes **`add-order`**, **`add-orders`** (batch, max 20), **`cancel-order`**, **`cancel-orders`**, **`cancel-all-orders`**, and **`auto-cancel-orders-on-disconnection`** (kill-switch with timeout and `deleteLast` window).
+
+Parameters mirror REST fields documented under **Trading** in the REST reference (`side`, `type`, `price`, `stopPrice`, `postOnly`, `timeInForce`, `amountInQuote`, …).
+
+## Rate limits
+
+Each command has a **messages-per-second** budget. The OpenAPI description links to tables — treat breaches as fatal for that connection and reconnect with backoff.
+
+## Official samples
+
+Clone [bit2me-devs/trading-spot-samples](https://github.com/bit2me-devs/trading-spot-samples) and explore:
+
+- `node/ws/public/get-order-book`
+- `node/ws/public/get-last-trades`
+- `node/ws/private/add-order`
+- `node/auth/ws.js` for token acquisition patterns
