@@ -60,19 +60,37 @@ npm run docs:validate
 
 ## Publishing to GitHub
 
-This folder is intended to map 1:1 to [`api-commits/api-docs`](https://github.com/api-commits/api-docs). After cloning the empty repository:
+This folder maps to [`api-commits/api-docs`](https://github.com/api-commits/api-docs).
+
+If you already have a local git repository with branch **`mintlify-initial`** and remote **`origin`**, authenticate with GitHub (HTTPS PAT, `gh auth login`, or SSH) and run:
 
 ```bash
-cd api-docs
-git init
-git checkout -b mintlify-initial
-git add .
-git commit -m "Initial Mintlify Bit2Me API documentation"
+git push -u origin mintlify-initial
+```
+
+To add the remote from scratch:
+
+```bash
 git remote add origin https://github.com/api-commits/api-docs.git
+# or: git remote add origin git@github.com:api-commits/api-docs.git
 git push -u origin mintlify-initial
 ```
 
 Then open a pull request into `main`, or merge according to your team policy.
+
+### OpenAPI validation
+
+Upstream Bit2Me OpenAPI files may not pass Mintlify’s strict schema checker. Use:
+
+```bash
+npm run docs:validate
+```
+
+which runs `mintlify validate --disable-openapi`. For full OpenAPI validation (may fail until upstream tightens schemas):
+
+```bash
+npm run docs:validate:strict
+```
 
 ## Note on `crypto.json`
 
